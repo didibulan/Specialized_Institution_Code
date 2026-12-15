@@ -182,13 +182,10 @@ static void Bridge_Init(void)
   filter.FilterID2    = 0x000U;
 
   if (HAL_FDCAN_ConfigFilter(BRIDGE_MASTER_CAN, &filter) != HAL_OK)
-  {
     Error_Handler();
-  }
+
   if (HAL_FDCAN_ConfigFilter(BRIDGE_MOTOR_CAN, &filter) != HAL_OK)
-  {
     Error_Handler();
-  }
 
   /* 未匹配的标准/扩展帧同样进 FIFO0，并允许远程帧，实现完整透传 */
   if (HAL_FDCAN_ConfigGlobalFilter(BRIDGE_MASTER_CAN,
@@ -196,17 +193,15 @@ static void Bridge_Init(void)
                                    FDCAN_ACCEPT_IN_RX_FIFO0,
                                    FDCAN_FILTER_REMOTE,
                                    FDCAN_FILTER_REMOTE) != HAL_OK)
-  {
     Error_Handler();
-  }
+
   if (HAL_FDCAN_ConfigGlobalFilter(BRIDGE_MOTOR_CAN,
                                    FDCAN_ACCEPT_IN_RX_FIFO0,
                                    FDCAN_ACCEPT_IN_RX_FIFO0,
                                    FDCAN_FILTER_REMOTE,
                                    FDCAN_FILTER_REMOTE) != HAL_OK)
-  {
     Error_Handler();
-  }
+
 
   /* 突发时覆盖最旧帧，避免 FIFO 满导致新帧被丢弃或阻塞 */
   (void)HAL_FDCAN_ConfigRxFifoOverwrite(BRIDGE_MASTER_CAN, BRIDGE_RX_FIFO,
@@ -215,24 +210,18 @@ static void Bridge_Init(void)
                                         FDCAN_RX_FIFO_OVERWRITE);
 
   if (HAL_FDCAN_Start(BRIDGE_MASTER_CAN) != HAL_OK)
-  {
     Error_Handler();
-  }
+
   if (HAL_FDCAN_Start(BRIDGE_MOTOR_CAN) != HAL_OK)
-  {
     Error_Handler();
-  }
 
   if (HAL_FDCAN_ActivateNotification(BRIDGE_MASTER_CAN,
                                      FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0U) != HAL_OK)
-  {
     Error_Handler();
-  }
+
   if (HAL_FDCAN_ActivateNotification(BRIDGE_MOTOR_CAN,
                                      FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0U) != HAL_OK)
-  {
     Error_Handler();
-  }
 }
 
 /**
@@ -273,17 +262,13 @@ static bool Bridge_Transmit(FDCAN_HandleTypeDef *hfdcan,
   uint32_t retry = 0U;
 
   while (HAL_FDCAN_GetTxFifoFreeLevel(hfdcan) == 0U)
-  {
     if (++retry >= BRIDGE_TX_RETRY_MAX)
     {
       uint32_t pending = hfdcan->Instance->TXBRP;
       if (pending != 0U)
-      {
         (void)HAL_FDCAN_AbortTxRequest(hfdcan, pending);
-      }
       return false;
     }
-  }
 
   return (HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, header, data) == HAL_OK);
 }
