@@ -80,6 +80,7 @@ static bool Bridge_Transmit(FDCAN_HandleTypeDef *hfdcan,
   */
 int main(void)
 {
+
   /* USER CODE BEGIN 1 */
 
   /* USER CODE END 1 */
